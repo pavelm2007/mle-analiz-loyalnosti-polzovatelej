@@ -39,6 +39,8 @@ WHERE e.event_type_main <> 'фильм'
 CONTENT_COLS = ['user_id', 'order_time', 'event_id', 'device_type_canonical',
                 'service_name', 'revenue', 'currency_code', 'tickets_count']
 
+KZT_URL = 'https://code.s3.yandex.net/datasets/final_tickets_tenge_df.csv'
+
 Z_CRIT = 1.64   # критическое значение z для alpha = 0.05, односторонний тест
 
 
@@ -78,12 +80,17 @@ class DataProcessor:
                                   parse_dates=['order_ts', 'order_time'])
             print(f'Данные загружены из локального файла {self.orders_file}')
 
-    def load_kzt_rate(self):
+    def load_kzt_rate(self, load_from_url=False):
         """Курс тенге к рублю за 2024 год; курс дан за `nominal` тенге."""
-        self.kzt_rate = pd.read_csv(self.kzt_file, parse_dates=['data'])
+        if load_from_url:
+            self.kzt_rate = pd.read_csv(KZT_URL, parse_dates=['data'])
+            self.kzt_rate.to_csv(self.kzt_file, index=False)
+            print(f'Курс тенге скачан по ссылке {KZT_URL} и сохранён в {self.kzt_file}')
+        else:
+            self.kzt_rate = pd.read_csv(self.kzt_file, parse_dates=['data'])
+            print(f'Курс тенге загружен из {self.kzt_file}')
         self.kzt_rate['rate_rub_per_kzt'] = (self.kzt_rate['curs']
                                              / self.kzt_rate['nominal'])
-        print(f'Курс тенге загружен из {self.kzt_file}')
 
     def preprocess(self):
         """Конвертация валют, возвраты, выбросы по чеку и неявные дубликаты."""
