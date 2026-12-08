@@ -11,6 +11,9 @@ load_dotenv(Path(__file__).parent / '.env')
 # True – читаем из БД и сохраняем в data/, False – из локальной выгрузки
 LOAD_FROM_DB = False
 
+# True – качаем курс тенге по ссылке и сохраняем в data/, False – из локального файла
+DOWNLOAD_KZT = False
+
 
 def print_report(p):
     """Краткий итоговый отчёт по результатам анализа."""
@@ -98,7 +101,7 @@ def print_report(p):
 def main():
     p = DataProcessor()
     p.load_orders(load_from_db=LOAD_FROM_DB)
-    p.load_kzt_rate()
+    p.load_kzt_rate(load_from_url=DOWNLOAD_KZT)
     p.preprocess()
     p.build_profiles()
     print_report(p)
